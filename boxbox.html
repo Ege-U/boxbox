@@ -25,6 +25,7 @@ button:hover:enabled,.btn:hover{background:#303d4b;border-color:#697889}button:d
 .profile-card,.standings-card,.garage-card,.race-options{margin-top:12px;padding:14px;background:var(--card);border:1px solid var(--line)}.profile-name{font-size:24px;font-weight:800;margin:8px 0}.record-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.record-grid div{padding:8px;background:var(--bg)}.record-grid b,.record-grid span{display:block}.record-grid span{font-size:13px;color:var(--mute)}.garage-head{display:flex;justify-content:space-between}.garage-tag{font-size:12px;color:var(--mute)}.race-options .setup-label{margin:8px 0 0}.standings-card ol{list-style:none}.standings-card li{display:flex;justify-content:space-between;padding:4px;border-bottom:1px solid var(--bg)}.garage-card .seg button,.race-options .seg button{font-size:16px;padding:8px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat span{font-size:13px}.stat div{height:8px;background:var(--bg)}.stat i{display:block;height:100%;background:var(--red)}.how-to h2{font-size:24px}.livery-options{margin-top:8px}.weather-options{justify-content:center;align-self:start;height:max-content}.weather-options button{flex:0 1 220px;max-width:220px}
 
 .profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.profile-fields label{font-size:14px;color:var(--mute)}.profile-fields input{display:block;width:100%;padding:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}.upgrades button{font-size:13px;padding:7px}.upgrades button:disabled{opacity:.5}.standings-card li{font-size:14px}#achievements{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.seg.track-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg.track-options button{padding:9px 1px;font-size:clamp(14px,4vw,18px)}
 </style>
 </head>
 <body>
@@ -36,7 +37,7 @@ button:hover:enabled,.btn:hover{background:#303d4b;border-color:#697889}button:d
   <p>Qualify for your grid slot, then make 14 race calls with 3 choices and 10 seconds each.</p>
   <svg id="map" viewBox="0 0 200 100" role="img" aria-label="Track preview"><path id="road" pathLength="100"/><path id="dot" pathLength="100"/></svg>
   <p id="about" aria-live="polite"></p>
-  <div class="seg"><button data-k="track" data-v="classic">Classic</button><button data-k="track" data-v="street">Street</button><button data-k="track" data-v="power">Power</button><button data-k="track" data-v="alpine">Alpine</button><button data-k="track" data-v="coastal">Coastal</button></div>
+  <div class="seg track-options"><button data-k="track" data-v="classic">Classic</button><button data-k="track" data-v="street">Street</button><button data-k="track" data-v="power">Power</button><button data-k="track" data-v="alpine">Alpine</button><button data-k="track" data-v="coastal">Coastal</button><button data-k="track" data-v="desert">Desert</button><button data-k="track" data-v="forest">Forest</button><button data-k="track" data-v="night">Night</button></div>
   <div class="seg weather-options"><button data-k="weather" data-v="dry">☀️ Dry</button><button data-k="weather" data-v="wet">🌧️ Wet</button></div>
   <section class="garage-card"><div class="garage-head"><span class="setup-label">THE GARAGE</span><span class="garage-tag">CAR SETUP</span></div><div class="seg"><button data-k="setup" data-v="corner">Cornering</button><button data-k="setup" data-v="balanced">Balanced</button><button data-k="setup" data-v="straight">Top speed</button></div><div class="stat-grid"><div class="stat"><span>Corner grip</span><div><i id="stat-grip"></i></div></div><div class="stat"><span>Top speed</span><div><i id="stat-speed"></i></div></div><div class="stat"><span>Tyre life</span><div><i id="stat-tyres"></i></div></div><div class="stat"><span>Fuel range</span><div><i id="stat-fuel"></i></div></div></div><p id="upgrade-credits"></p><div class="seg upgrades"><button id="upgrade-grip">Grip upgrade</button><button id="upgrade-tyres">Tyre upgrade</button><button id="upgrade-fuel">Fuel upgrade</button></div></section>
   <p id="garage"></p><div class="seg livery-options"><button data-k="livery" data-v="red">Red</button><button data-k="livery" data-v="blue">Blue</button><button data-k="livery" data-v="gold">Gold 🔒</button></div>
@@ -143,6 +144,9 @@ const challenges=[['Finish in the top 5',p=>p<=5],['Make 3 successful calls',(_,
 const readCareer=()=>{try{return JSON.parse(localStorage.getItem('boxbox-career')||'{"credits":100,"grip":0,"tyres":0,"fuel":0}')}catch(e){return {credits:100,grip:0,tyres:0,fuel:0}}};
 const calendar=['alpine','coastal','street'];
 const TRACK_EVENTS={
+desert:['Sand on the line','A gust has blown sand across the braking zone.',o('Brake late anyway',.4,3,3,14,9,'You find grip!','Into the sand.'),o('Brake early and stay clean',.75,1,0,5,5,'Others slide wide.','Too cautious.'),o('Lift to cool the tyres',.85,1,0,-6,2,'Tyres recover.','A small time loss.')],
+forest:['Flat-out through the trees','A blind, fast kink leads into the forest straight.',o('Keep it flat',.45,4,4,12,10,'Huge speed, huge gain!','Onto the grass.'),o('Small lift, strong exit',.7,1,0,5,6,'Great run down the straight.','No tow.'),o('Sit in the tow',.8,1,0,3,-4,'Fuel saved and a place.','They break the tow.')],
+night:['Under the floodlights','Glare hides the apex of the next corner.',o('Trust your memory',.45,3,3,10,9,'Inch perfect!','You clip the wall.'),o('Follow the car ahead in',.75,1,0,5,5,'You pick them off on exit.','Stuck behind.'),o('Take a wide, safe line',.85,1,0,2,3,'Calm and clean.','Time lost.')],
 alpine:['Summit hairpin','Cold air and a tight uphill hairpin are costing time.',o('Late-brake up the inside',.45,3,3,12,8,'Perfect rotation!','You miss the apex.'),o('Prioritise traction on exit',.75,1,0,5,5,'Clean drive uphill.','No room to pass.'),o('Save the tyres through the switchbacks',.8,1,0,-5,4,'You protect the rubber.','A rival sneaks through.')],
 coastal:['Sea breeze gusts','Crosswinds are hitting the fast seaside section.',o('Commit to the outside line',.4,3,3,10,9,'A bold pass sticks!','The gust pushes you wide.'),o('Tuck into the slipstream',.7,1,0,5,4,'Sheltered and quick.','Dirty air slows you.'),o('Wait for a calmer gust',.85,1,0,2,3,'Patient and safe.','A small time loss.')],
 street:['Barrier squeeze','A narrow street section leaves almost no room.',o('Send it before the wall',.35,4,4,15,10,'Threaded the needle!','Contact with the barrier.'),o('Hold the racing line',.75,1,0,5,5,'Safe and tidy.','Still stuck behind.'),o('Back off and attack the next straight',.8,1,0,2,3,'Better exit speed.','The gap stays the same.')],
@@ -157,6 +161,9 @@ const unlocked=()=>{try{return JSON.parse(localStorage.getItem('boxbox-unlocks')
 const readRecord=()=>{try{return JSON.parse(localStorage.getItem('boxbox-record')||'{"starts":0,"wins":0,"podiums":0,"best":null,"points":0}')}catch(e){return {starts:0,wins:0,podiums:0,best:null,points:0}}};
 function showRecord(){const r=readRecord();$('record-starts').textContent=r.starts;$('record-wins').textContent=r.wins;$('record-podiums').textContent=r.podiums;$('record-best').textContent=r.best?'P'+r.best:'—';$('record-points').textContent='Championship points: '+r.points;const badges=[];if(r.starts>=1)badges.push('First start');if(r.wins>=1)badges.push('Race winner');if(r.podiums>=5)badges.push('Five podiums');if(r.starts>=10)badges.push('Veteran');if(r.points>=100)badges.push('Title contender');$('achievements').textContent='Achievements: '+(badges.join(' · ')||'Race to earn your first badge.');}
 const TRACKS={
+desert:["M20 75 L35 25 Q42 12 60 20 L100 50 L140 15 Q180 8 182 40 L170 80 Q165 90 145 86 Z","Desert heat: tyres wear faster, but you use less fuel."],
+forest:["M15 60 Q20 15 70 18 L175 25 Q195 40 170 55 L120 60 Q105 65 115 78 Q120 90 95 88 L35 82 Z","Fast and blind: attacks gain and lose an extra place."],
+night:["M25 85 L25 45 L55 45 L55 15 L130 15 L130 40 L175 40 L175 65 L110 65 L110 85 Z","Cool night air: tyres last longer, attacks are slightly harder."],
 classic:["M30 80 C5 70 10 25 45 22 S90 55 115 35 S180 10 185 50 S150 90 110 75 S55 90 30 80Z","Balanced, with no surprises."],
 street:["M20 85 V20 H70 V55 H110 V15 H180 V45 H145 V85Z","Walls punish a failed attack by one more place."],
 power:["M15 75 L150 15 Q190 10 185 45 L165 80 Q150 92 120 82Z","Easier passes, but you burn more fuel."],
@@ -164,13 +171,13 @@ alpine:["M18 78 L42 24 L65 58 L91 15 L119 55 L147 25 L181 78Z","Mountain hairpin
 coastal:["M20 70 C10 45 28 20 52 25 C72 29 70 54 92 58 C116 63 120 26 145 22 C172 18 190 42 180 65 C170 88 145 82 126 74 C100 62 80 88 55 82 C38 78 28 80 20 70Z","Fast seaside sweepers: extra grip from clean air improves attack odds."]
 };
 function setup(){
-  document.querySelectorAll('.seg button').forEach(b=>{const locked=b.dataset.v==='gold'&&!unlocked().includes('gold');b.disabled=locked;b.setAttribute('aria-pressed',sel[b.dataset.k]===b.dataset.v)});
+  document.querySelectorAll('.seg button[data-k]').forEach(b=>{const locked=b.dataset.v==='gold'&&!unlocked().includes('gold');b.disabled=locked;b.setAttribute('aria-pressed',sel[b.dataset.k]===b.dataset.v)});
   $('garage').textContent='';document.querySelector('[data-k=\"livery\"][data-v=\"gold\"]').textContent=unlocked().includes('gold')?'Gold':'Gold 🔒';document.documentElement.style.setProperty('--red',sel.livery==='blue'?'#43a7ff':sel.livery==='gold'?'#ffc94a':'#ff3b4f');
   $('champ-hq').hidden=sel.mode!=='champ';$('start').textContent=sel.mode==='champ'?(championship?'Continue championship':'Start championship'):'Start qualifying';
-  const c=readCareer();$('upgrade-credits').textContent='Credits: '+c.credits+' · upgrades cost 50';['grip','tyres','fuel'].forEach(k=>{const btn=$('upgrade-'+k);btn.textContent=k[0].toUpperCase()+k.slice(1)+' Lv '+c[k]+' · 50 cr';btn.disabled=c[k]>=3||c.credits<50});
+  const c=readCareer();$('upgrade-credits').textContent='Credits: '+c.credits+' · upgrades cost 50';['grip','tyres','fuel'].forEach(k=>{const btn=$('upgrade-'+k);btn.textContent=k[0].toUpperCase()+k.slice(1)+' Lv '+c[k]+(c[k]>=3?' · MAX':' · 50 cr');btn.disabled=c[k]>=3||c.credits<50});
   $('calendar').textContent='Calendar: Alpine · Coastal · Street';$('driver-name').value=localStorage.getItem('boxbox-driver')||'Rookie Driver';$('team-name').value=localStorage.getItem('boxbox-team')||'Box Box Racing';updateCareer();
   const stats={corner:[92,62,68,72],balanced:[76,76,78,78],straight:[62,94,72,58]}[sel.setup];
-  ['grip','speed','tyres','fuel'].forEach((key,i)=>$('stat-'+key).style.width=stats[i]+'%');
+  ['grip','speed','tyres','fuel'].forEach((key,i)=>$('stat-'+key).style.width=Math.min(100,stats[i]+[c.grip*4,0,c.tyres*6,c.fuel*6][i])+'%');
   const [d,text]=TRACKS[sel.track],rain=sel.weather==='wet';
   $('road').setAttribute('d',d);$('dot').setAttribute('d',d);
   $('about').textContent=text+(rain?' Rain: lower odds, bigger gains.':'');
@@ -196,11 +203,14 @@ function radio(d){
 // apply track and weather to an option
 function opt(i){
   const x=[...deck[step][i+2]];
+  const sure=x[1]===1;
   if(quali)return x;
   if(sel.setup==='corner')x[1]+=.06; if(sel.setup==='straight')x[5]=Math.round(x[5]*.85);
   if(track==='power')x[5]=Math.round(x[5]*1.25);
   x[4]=Math.round(x[4]*.75);x[5]=Math.round(x[5]*.75);
   if(track==='alpine')x[4]=Math.round(x[4]*1.25);
+  if(track==='desert'){x[4]=Math.round(x[4]*1.2);x[5]=Math.round(x[5]*.9)}
+  if(track==='night')x[4]=Math.round(x[4]*.8);
   const career=readCareer();x[1]+=career.grip*.02;x[4]=Math.round(x[4]*(1-career.tyres*.08));x[5]=Math.round(x[5]*(1-career.fuel*.08));
   if(rivalStyle==='Aggressive'&&i===0&&x[1]<1)x[1]-=.05;if(rivalStyle==='Tyre saver')x[4]=Math.max(0,x[4]-2);if(rivalStyle==='Strategist'&&i===2&&x[1]<1)x[1]+=.04;if(rivalStyle==='Wet specialist'&&wet&&i===0&&x[1]<1)x[1]-=.08;
   if(i===1&&x[1]<1)x[3]=Math.max(1,x[3]);
@@ -208,8 +218,11 @@ function opt(i){
     if(track==='power')x[1]+=.1;
     if(track==='coastal')x[1]+=.08;
     if(track==='street')x[3]++;
+    if(track==='forest'){x[2]++;x[3]++}
+    if(track==='night')x[1]-=.05;
     if(wet){x[1]-=.1;x[2]++}
   }
+  x[1]=sure?1:Math.min(.95,x[1]);
   return x;
 }
 let deck,step,pos,tyre,fuel,wins,clock,open=false;
@@ -219,7 +232,7 @@ const odds=c=>Math.max(.05,c===1?1:c-(tyre<15?.3:tyre<40?.15:0));
 
 function start(){
   track=sel.track;wet=sel.weather==='wet';
-  if(sel.mode==='champ'){if(championship===0)points=0;track=calendar[championship%calendar.length];}weatherChanges=0;const rivals=readStandings();const rival=rivals[Math.random()*rivals.length|0];rivalStyle=rival.personality||'Racer';$('calendar').textContent='Round '+(championship+1)+': '+track[0].toUpperCase()+track.slice(1)+' · '+rival.name+' ('+rivalStyle+')');
+  if(sel.mode==='champ'){if(championship===0)points=0;track=calendar[championship%calendar.length];}weatherChanges=0;const rivals=readStandings();const rival=rivals[Math.random()*rivals.length|0];rivalStyle=rival.personality||'Racer';$('calendar').textContent='Round '+(championship+1)+': '+track[0].toUpperCase()+track.slice(1)+' · '+rival.name+' ('+rivalStyle+')';
   quali=true;deck=QUALI;step=0;pos=16;tyre=fuel=100;show('race');turn();
 }
 function grid(){
@@ -228,6 +241,7 @@ function grid(){
   setTimeout(()=>{
     lights.forEach(l=>l.classList.remove('on'));beep(880,.5);
     const p=shuffle(POOL.filter(x=>!wet||x[0]!=='Rain clouds'));p[0]=TRACK_EVENTS[track]||TRACK_EVENTS.classic;
+    if(p.length<14)p.push(track==='power'?TRACK_EVENTS.classic:TRACK_EVENTS.power);
     quali=false;
     deck=sel.length==='short'?[FIRST,...p.slice(0,2),PIT,...p.slice(2,4),SC,LAST]:sel.length==='long'?[FIRST,...p.slice(0,6),PIT,...p.slice(6,12),SC,p[12],p[13],LAST]:[FIRST,...p.slice(0,4),PIT,...p.slice(4,8),SC,p[8],p[9],LAST];
     step=0;wins=0;tyre=fuel=100;show('race');turn();
@@ -288,12 +302,12 @@ function result(d,text){
   $('next').hidden=false;$('next').focus();
 }
 function finish(){
-  const record=readRecord();record.starts++;if(pos===1)record.wins++;if(pos<=3)record.podiums++;record.best=record.best?Math.min(record.best,pos):pos;const award=pos===1?25:pos===2?18:pos===3?15:pos<=10?Math.max(1,11-pos):0;if(sel.mode==='champ')record.points+=award;localStorage.setItem('boxbox-record',JSON.stringify(record));const rivals=readStandings().map(r=>({...r,points:r.points+([25,18,15,12,10,8,6,4,2,1][Math.random()*10|0])}));localStorage.setItem('boxbox-rivals',JSON.stringify(rivals));showRecord();showStandings();const challenge=challenges[(record.starts-1)%challenges.length];if(challenge[1](pos,wins)){const career=readCareer();career.credits+=30;localStorage.setItem('boxbox-career',JSON.stringify(career));}updateCareer();
+  const record=readRecord();record.starts++;if(pos===1)record.wins++;if(pos<=3)record.podiums++;record.best=record.best?Math.min(record.best,pos):pos;const award=pos===1?25:pos===2?18:pos===3?15:pos<=10?Math.max(1,11-pos):0;if(sel.mode==='champ')record.points+=award;localStorage.setItem('boxbox-record',JSON.stringify(record));const rivals=readStandings().map(r=>({...r,points:r.points+([25,18,15,12,10,8,6,4,2,1][Math.random()*10|0])}));localStorage.setItem('boxbox-rivals',JSON.stringify(rivals));showRecord();showStandings();const challenge=challenges[(record.starts-1)%challenges.length];const bonus=challenge[1](pos,wins)?30:0,prize=10+award*2,wallet=readCareer();wallet.credits+=prize+bonus;localStorage.setItem('boxbox-career',JSON.stringify(wallet));updateCareer();
   show('end');$('copy').textContent='Copy my result';$('final').textContent='P'+pos;
   if(pos<=3&&!unlocked().includes('gold')){localStorage.setItem('boxbox-unlocks',JSON.stringify([...unlocked(),'gold']));sel.livery='gold';}
   if(sel.mode==='champ'){points += pos===1?25:pos===2?18:pos===3?15:pos<=10?Math.max(1,11-pos):0;championship++;$('again').textContent=championship<3?'Next championship race':'Start new championship';$('verdict').textContent=championship<3?'Championship points: '+points:'Championship complete · '+points+' points';$('champ-round').textContent=championship<3?'Round '+(championship+1)+' of 3 · '+points+' points so far.':'Season complete · '+points+' total points.';}else $('again').textContent='Race again';
   $('verdict').textContent=pos===1?'You win the Grand Prix!':pos<=3?'Podium finish!':pos<=10?'Points finish.':'No points today.';
-  $('stats').textContent=(localStorage.getItem('boxbox-driver')||'Rookie Driver')+' · '+(localStorage.getItem('boxbox-team')||'Box Box Racing')+' · Started P'+grid0+'. '+wins+' calls paid off. Tyres left: '+tyre+'%. Fuel left: '+fuel+'%.';
+  $('stats').textContent=(localStorage.getItem('boxbox-driver')||'Rookie Driver')+' · '+(localStorage.getItem('boxbox-team')||'Box Box Racing')+' · Started P'+grid0+'. '+wins+' calls paid off. Tyres left: '+tyre+'%. Fuel left: '+fuel+'%. Earned '+(prize+bonus)+' credits ('+prize+' prize'+(bonus?' + 30 challenge bonus':'')+'). Balance: '+wallet.credits+'.';
 }
 $('upgrade-grip').onclick=()=>buyUpgrade('grip');$('upgrade-tyres').onclick=()=>buyUpgrade('tyres');$('upgrade-fuel').onclick=()=>buyUpgrade('fuel');
 function buyUpgrade(key){const c=readCareer();if(c.credits>=50&&c[key]<3){c.credits-=50;c[key]++;localStorage.setItem('boxbox-career',JSON.stringify(c));setup()}}
@@ -305,9 +319,9 @@ $('copy').onclick=()=>{
   const fallback=()=>prompt('Copy your result:',t);
   navigator.clipboard?navigator.clipboard.writeText(t).then(()=>$('copy').textContent='Copied',fallback):fallback();
 };
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{sel[b.dataset.k]=b.dataset.v;setup();beep(600,.08)});
+document.querySelectorAll('.seg button[data-k]').forEach(b=>b.onclick=()=>{sel[b.dataset.k]=b.dataset.v;setup();beep(600,.08)});
 setup();showRecord();showStandings();updateCareer();
-$('home').onclick=()=>show('menu');
+$('home').onclick=()=>{setup();show('menu')};
 $('a').onclick=()=>pick(0);
 $('b').onclick=()=>pick(1);
 $('c').onclick=()=>pick(2);
